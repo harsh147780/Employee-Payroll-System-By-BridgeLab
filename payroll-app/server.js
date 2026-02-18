@@ -1,18 +1,21 @@
 const express = require('express');
-const fileHandler = require('./modules/fileHandler.js');
+const path = require('path');
+const fileHandler = require('./modules/fileHandler');
 
 const app = express();
 const PORT = 3000;
 
-app.get('/employees', async (req, res) => {
-    try {
-        const employees = await fileHandler.read();
-        res.json(employees);
-    } catch (error) {
-        res.status(500).json({ error: 'Failed to read employee data' });
-    }
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/', async (req, res) => {
+    const employees = await fileHandler.read();
+    res.render('index', { employees });
 });
 
-app.listen(PORT, async () => {
+app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
